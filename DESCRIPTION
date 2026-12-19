@@ -1,0 +1,27 @@
+Package: flexidashR
+Type: Package
+Title: Build Flexible HTML Dashboards from R
+Version: 0.0.1
+Authors@R: person("Gilles", "FIDANI",
+    email = "gillesfidani@gmail.com",
+    role = c("aut", "cre"))
+Description: Functions for building HTML dashboards with tabs, flexible
+    layouts, key performance indicators, charts, tables, images,
+    Markdown content and bibliographies. Includes default CSS and
+    JavaScript resources and supports custom styles and scripts.
+License: GPL-3
+Encoding: UTF-8
+Depends:
+    R (>= 4.1.0)
+Imports:
+    base64enc,
+    bibtex,
+    flextable,
+    grDevices,
+    htmltools,
+    tools,
+    utils
+Suggests:
+    commonmark,
+    markdown
+Config/roxygen2/version: 8.1.0

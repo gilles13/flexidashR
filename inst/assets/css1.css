@@ -1,0 +1,212 @@
+/* ===== Variables de thème ============================================ */
+:root{
+  --accent:#2c7be5;
+  --header-bg:#1f2d3d;
+  --bg:#f4f6f9;
+  --texte:#222;
+  --ok:#28a745;
+  --ko:#dc3545;
+}
+
+/* ===== Page : plein écran, pas de scroll de page ====================== */
+html,body{height:100%;overflow:hidden}
+body{
+  display:flex;flex-direction:column;margin:0;
+  font-family:system-ui,sans-serif;background:var(--bg);color:var(--texte)
+}
+header{flex:0 0 auto;background:var(--header-bg);color:#fff;padding:14px 24px}
+header h1{margin:0;font-size:20px}
+
+/* ===== Onglets ======================================================== */
+.tab-bar{
+  flex:0 0 auto;display:flex;gap:4px;flex-wrap:wrap;
+  background:#fff;padding:0 24px;border-bottom:1px solid #ddd
+}
+.tab-btn{border:0;background:none;padding:12px 18px;cursor:pointer;font-size:15px}
+.tab-btn.active{border-bottom:3px solid var(--accent);font-weight:600}
+
+/* Le panneau actif remplit l'espace restant */
+.tab-panel{display:none;flex:1 1 auto;min-height:0;padding:16px;box-sizing:border-box}
+.tab-panel.active{display:flex;flex-direction:column;gap:16px}
+
+/* Panneau à défilement normal (textes longs) : classe "scroll" */
+.tab-panel.scroll.active{display:block;overflow:auto}
+
+/* ===== Grille : lignes et colonnes ==================================== */
+.row{
+  flex:1 1 0;min-height:0;display:grid;
+  grid-template-columns:repeat(12,1fr);gap:16px;margin:0
+}
+.col{min-width:0;min-height:0;display:flex;flex-direction:column;gap:16px}
+
+/* ===== Box ============================================================ */
+.box{
+  flex:1 1 0;min-height:0;display:flex;flex-direction:column;
+  background:#fff;border-radius:8px;padding:16px;
+  box-shadow:0 1px 3px #0002;box-sizing:border-box
+}
+.box h3{flex:0 0 auto;margin:0 0 10px 0;font-size:16px}
+.box-contenu{flex:1 1 auto;min-height:0;overflow:auto}
+
+/* Box sans marge (cartes, images bord à bord) */
+.box.flush{padding:0;overflow:hidden}
+.box.flush h3{padding:16px 16px 0 16px}
+
+/* Box avec logo en en-tête */
+.box-entete{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+
+/* la box contenant une jauge : le contenu devient flex et centre/étire la jauge */
+.box-contenu.avec-jauge{display:flex;flex-direction:column;justify-content:center}
+.jauge{height:auto;min-height:24px;flex:1 1 auto;border-radius:6px;overflow:hidden}
+.jauge-bar{height:100%;min-height:24px;display:flex;align-items:center;justify-content:center;
+           color:#fff;font-size:13px;line-height:normal}
+
+/* ===== Images, figures, graphiques ==================================== */
+.box-contenu img,.box-contenu svg{max-width:100%;height:auto}
+.box-contenu .figure{margin:0 0 12px 0}
+.box-contenu .figure img{display:block;max-width:100%;height:auto;border-radius:6px}
+.box-contenu > .kpi{height:100%}
+.figure figcaption{font-size:13px;color:#666;margin-top:6px}
+
+.plot-full{width:100%;height:100%;line-height:0}
+.plot-full svg,.plot-full img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* ===== Positionnement : box(pos = "left" | "center" | "right") ======== */
+/* Images dans une figure (image(), image_emb()) */
+.pos-center .figure img{margin-left:auto;margin-right:auto}
+.pos-left   .figure img{margin-left:0;margin-right:auto}
+.pos-right  .figure img{margin-left:auto;margin-right:0}
+
+.pos-center .figure figcaption{text-align:center}
+.pos-left   .figure figcaption{text-align:left}
+.pos-right  .figure figcaption{text-align:right}
+
+/* Images / SVG directement dans la box */
+.pos-center > img,.pos-center > svg{display:block;margin-left:auto;margin-right:auto}
+.pos-left   > img,.pos-left   > svg{display:block;margin-left:0;margin-right:auto}
+.pos-right  > img,.pos-right  > svg{display:block;margin-left:auto;margin-right:0}
+
+/* Tableaux flextable */
+.box-contenu table{display:table}
+.pos-center table{margin-left:auto;margin-right:auto}
+.pos-left   table{margin-left:0;margin-right:auto}
+.pos-right  table{margin-left:auto;margin-right:0}
+
+/* Images en lignes */
+.images-row{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start}
+.images-row .figure{margin:0;flex:0 0 auto;min-width:0}
+.images-row .figure img{display:block;width:auto;max-width:100%;height:auto;margin:0}
+.images-row .figure figcaption{text-align:center}
+.images-row.h100 .figure img{height:100px;width:auto}
+
+/* ===== KPI ============================================================ */
+.kpi{
+  flex:1 1 0;min-height:0;box-sizing:border-box;
+  background:#fff;border-radius:8px;
+  padding:14px 16px;box-shadow:0 1px 3px #0002
+}
+.kpi{display:flex;flex-direction:column;justify-content:center}
+.kpi-label{color:#666;font-size:13px}
+.kpi-value{font-size:28px;font-weight:700}
+.kpi-icone{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kpi-icone-img{display:flex;align-items:center;opacity:.9}
+.kpi-icone-img svg{width:100%;height:100%;max-width:none;display:block}
+.kpi-icone{flex-direction:row;justify-content:space-between;align-items:center}
+.kpi-detail{font-size:13px;margin-top:2px}
+.kpi-detail.ok{color:var(--ok)}
+.kpi-detail.ko{color:var(--ko)}
+.kpi-detail.neutre{color:#6c757d}
+.kpi-lien{display:flex;flex-direction:column;flex:1 1 0;min-height:0;
+          color:inherit;text-decoration:none}
+.kpi-lien > .kpi{flex:1 1 auto}
+.box a.kpi-lien:hover{text-decoration:none}
+.kpi.cliquable{cursor:pointer;transition:box-shadow .15s,transform .15s}
+.kpi.cliquable:hover{box-shadow:0 3px 10px #0003;transform:translateY(-1px)}
+
+
+/* ===== Jauge ========================================================== */
+.jauge{background:#e9ecef;border-radius:6px;height:24px;overflow:hidden}
+.jauge-bar{
+  height:100%;color:#fff;text-align:center;line-height:24px;font-size:13px
+}
+
+/* ===== Liens ========================================================== */
+.liens{list-style:none;margin:0;padding:0}
+.liens li{padding:6px 0;border-bottom:1px solid #eee}
+.liens li:last-child{border-bottom:0}
+.box a{color:var(--accent);text-decoration:none}
+.box a:hover{text-decoration:underline}
+
+/* ===== Tableaux flextable : en-tête fixe ============================== */
+.box-contenu table thead th{position:sticky;top:0;background:#fff;z-index:1}
+
+/* ===== DT (DataTables) ================================================ */
+.box .dataTables_wrapper{width:100%}
+.box table.dataTable{font-size:13px}
+.box table.dataTable th,.box table.dataTable td{padding:4px 8px}
+.box table.dataTable td{white-space:normal;word-break:break-word}
+
+/* ===== Bibliographie ================================================== */
+.biblio{padding-left:24px;margin:0}
+.biblio li{padding:6px 0;line-height:1.5}
+.biblio li:target{background:#fff3cd}
+.biblio .issn{color:#666;font-size:.9em}
+
+/* ===== Pagination de contenu ========================================== */
+.pager{display:flex;flex-direction:column;min-height:0;height:100%}
+.pager-nav{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding-bottom:10px;border-bottom:1px solid #eee;margin-bottom:14px
+}
+.pg-titre{font-weight:600}
+.pager button{
+  border:1px solid #ccd;background:#fff;border-radius:6px;
+  padding:6px 12px;cursor:pointer
+}
+.pager button:hover:not(:disabled){background:#eef3fb}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager-page{display:none;line-height:1.6;max-width:80ch;margin:0 auto;overflow:auto}
+.pager-page.active{display:block;flex:1 1 auto;min-height:0}
+.pager-page img,.pager-page svg{max-width:100%;height:auto}
+.pager-dots{flex:0 0 auto;display:flex;justify-content:center;gap:6px;margin-top:14px}
+.pg-dot{border-radius:50% !important;width:30px;height:30px;padding:0 !important}
+.pg-dot.active{background:var(--accent) !important;color:#fff;border-color:var(--accent)}
+
+/* ref box (biblio) */
+.ref-box{overflow:hidden}
+.ref-box h3{margin:0 0 6px 0}
+.ref-meta{flex:0 0 auto;color:#666;font-size:13px;margin-bottom:10px}
+.ref-abstract{flex:1 1 auto;min-height:0;overflow:auto;line-height:1.5;font-size:14px;
+              text-align:justify;padding-right:4px}
+
+/* Texte en colonnes (style journal) */
+.texte-colonnes{column-count:2;column-gap:32px}
+.texte-colonnes img,.texte-colonnes svg{break-inside:avoid;max-width:100%}
+
+.md-colonnes{line-height:1.55;text-align:justify;hyphens:auto}
+.md-colonnes.avec-regle{column-rule:1px solid #e3e6ea}
+.md-colonnes h1,.md-colonnes h2,.md-colonnes h3{break-after:avoid;margin-top:0}
+.md-colonnes p,.md-colonnes li,.md-colonnes blockquote,.md-colonnes pre,
+.md-colonnes img,.md-colonnes table{break-inside:avoid}
+.md-colonnes img,.md-colonnes svg{max-width:100%;height:auto}
+
+/* Petits écrans : une seule colonne */
+@media(max-width:800px){.md-colonnes{column-count:1 !important}}
+
+/* ===== Petits écrans : retour au défilement normal ==================== */
+@media(max-width:800px){
+  html,body{overflow:auto;height:auto}
+  .tab-panel.active{display:block}
+  .row{display:block}
+  .col{grid-column:span 12 !important;margin-bottom:16px}
+  .box{margin-bottom:16px}
+}
+
+/* ===== Impression ===================================================== */
+@media print{
+  html,body{overflow:visible;height:auto}
+  .tab-bar{display:none}
+  .tab-panel{display:block !important}
+  .pager-page{display:block !important;page-break-after:always}
+  .pager-nav,.pager-dots{display:none}
+}
