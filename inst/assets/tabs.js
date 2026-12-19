@@ -47,4 +47,15 @@
   window.addEventListener('load', function () {
     setTimeout(redimensionner, 100);
   });
+    document.addEventListener('click', function (e) {
+  var lien = e.target.closest('a[href^="#tab-"]');
+  if (!lien) return;
+
+  var id = lien.getAttribute('href').substring(1);
+
+  if (Array.from(panels).some(p => p.id === id)) {
+    e.preventDefault();
+    activate(id);
+  }
+});
 })();

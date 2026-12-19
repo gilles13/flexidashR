@@ -234,6 +234,7 @@ md_colonnes = function(path, n = 3, gap = "32px", regle = TRUE,
 #' cliquable(htmltools::div("Voir"), "https://example.org")
 cliquable = function(x, url = NULL, h = 1, nouvel_onglet = TRUE) {
   if (is.null(url) || is.na(url) || url == "") return(x)
+  if (startsWith(url, "#")) nouvel_onglet = FALSE
   tags$a(href = url, class = "kpi-lien",
          style = paste0("flex-grow:", h),
          target = if (nouvel_onglet) "_blank",
