@@ -3,6 +3,7 @@
 
 setwd("~/repogit/flexidashR/")
 devtools::load_all()
+devtools::install()
 devtools::document()
 devtools::test()
 devtools::check()

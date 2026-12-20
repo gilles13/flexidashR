@@ -210,17 +210,3 @@ header h1{margin:0;font-size:20px}
   .pager-page{display:block !important;page-break-after:always}
   .pager-nav,.pager-dots{display:none}
 }
-
-@media (min-width:801px) {
-  .tab-panel:not(.scroll) .row {
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .row, .col, .box {
-    min-height: 0;
-  }
-  .box-contenu {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: auto;
-  }
-}

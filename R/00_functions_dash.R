@@ -882,9 +882,7 @@ onglet_lignes = function(..., h = NULL) {
 #' @export
 onglet_colonnes = function(..., w = NULL) {
   colonnes = list(...)
-
   if (is.null(w)) w = rep(1, length(colonnes))
-
   stopifnot(
     length(colonnes) > 0,
     is.numeric(w),
@@ -893,12 +891,5 @@ onglet_colonnes = function(..., w = NULL) {
     all(vapply(colonnes, is.list, logical(1))),
     all(lengths(colonnes) > 0)
   )
-
-  blocs = lapply(colonnes, function(elements) {
-    htmltools::tagList(
-      lapply(elements, function(x) dash_row(dash_col(x)))
-    )
-  })
-
-  .onglet_ligne(blocs, w = w)
+  .onglet_ligne(lapply(colonnes, htmltools::tagList), w = w)
 }
