@@ -810,3 +810,95 @@ build_dashboard = function(tabs,
     save_html(page, file, libdir = "lib")
     invisible(file)
 }
+
+#' Construire une ligne à colonnes de largeurs variables
+#'
+#' @description
+#' Construit une ligne utilisant une grille CSS dynamique,
+#' sans contrainte liée à une division en douze unités.
+#'
+#' @param blocs Liste des éléments HTML à afficher.
+#' @param h Hauteur relative de la ligne.
+#' @param w Vecteur des largeurs relatives des colonnes.
+#'   Par défaut, toutes les colonnes ont la même largeur.
+#' @return Une balise HTML de type div.
+#' @keywords internal
+#' @noRd
+.onglet_ligne = function(blocs, h = 1, w = rep(1, length(blocs))) {
+  stopifnot(
+    length(blocs) > 0,
+    is.numeric(w),
+    length(w) == length(blocs),
+    all(is.finite(w) & w > 0)
+  )
+
+  htmltools::div(
+    class = "row",
+    style = paste0(
+      "flex-grow:", h, ";",
+      "grid-template-columns:",
+      paste0("minmax(0,", w, "fr)", collapse = " ")
+    ),
+    lapply(unname(blocs), function(x) dash_col(x, w = 1))
+  )
+}
+
+#' Construire un onglet organisé par lignes
+#'
+#' @param ... Listes d'éléments HTML, une par ligne.
+#' @param h Vecteur des hauteurs relatives des lignes.
+#'   Par défaut, toutes les lignes ont la même hauteur.
+#' @return Une liste de balises HTML.
+#' @family positionnement
+#' @export
+onglet_lignes = function(..., h = NULL) {
+  lignes = list(...)
+
+  if (is.null(h)) h = rep(1, length(lignes))
+
+  stopifnot(
+    length(lignes) > 0,
+    is.numeric(h),
+    length(h) == length(lignes),
+    all(is.finite(h) & h > 0),
+    all(vapply(lignes, is.list, logical(1))),
+    all(lengths(lignes) > 0)
+  )
+
+  htmltools::tagList(
+    Map(function(l, poids) {
+      .onglet_ligne(l, h = poids)
+    }, lignes, h)
+  )
+}
+
+#' Construire un onglet organisé par colonnes
+#'
+#' @param ... Listes d'éléments HTML, une par colonne.
+#' @param w Vecteur des largeurs relatives des colonnes.
+#'   Par défaut, toutes les colonnes ont la même largeur.
+#' @return Une balise HTML.
+#' @family positionnement
+#' @export
+onglet_colonnes = function(..., w = NULL) {
+  colonnes = list(...)
+
+  if (is.null(w)) w = rep(1, length(colonnes))
+
+  stopifnot(
+    length(colonnes) > 0,
+    is.numeric(w),
+    length(w) == length(colonnes),
+    all(is.finite(w) & w > 0),
+    all(vapply(colonnes, is.list, logical(1))),
+    all(lengths(colonnes) > 0)
+  )
+
+  blocs = lapply(colonnes, function(elements) {
+    htmltools::tagList(
+      lapply(elements, function(x) dash_row(dash_col(x)))
+    )
+  })
+
+  .onglet_ligne(blocs, w = w)
+}
