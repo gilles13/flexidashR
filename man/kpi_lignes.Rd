@@ -23,6 +23,8 @@ Other positionnement:
 \code{\link[=dash_col]{dash_col()}},
 \code{\link[=dash_row]{dash_row()}},
 \code{\link[=make_tabs]{make_tabs()}},
+\code{\link[=onglet_colonnes]{onglet_colonnes()}},
+\code{\link[=onglet_lignes]{onglet_lignes()}},
 \code{\link[=tab_2col]{tab_2col()}}
 }
 \concept{positionnement}
