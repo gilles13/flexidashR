@@ -4,22 +4,38 @@
 \alias{image_emb}
 \title{Embarquer une image locale}
 \usage{
-image_emb(path, alt = "", width = "100\%", legende = NULL)
+image_emb(
+  path,
+  alt = "",
+  width = "100\%",
+  legende = NULL,
+  url = NULL,
+  fit = c("normal", "fill", "contain", "cover", "scale-down"),
+  position = "center"
+)
 }
 \arguments{
 \item{path}{Chemin de l'image.}
 
 \item{alt}{Texte alternatif.}
 
-\item{width}{Largeur maximale CSS.}
+\item{width}{Largeur maximale CSS en mode normal.}
 
 \item{legende}{Légende facultative.}
+
+\item{url}{Adresse facultative du lien.}
+
+\item{fit}{Mode d'ajustement de l'image :
+normal, fill, contain, cover ou scale-down.}
+
+\item{position}{Position CSS de l'image dans son conteneur,
+notamment lors du recadrage.}
 }
 \value{
-Balise HTML figure ou message si le fichier est absent.
+Une balise HTML figure ou a.
 }
 \description{
-Encode une image en base64 pour éviter une dépendance au fichier source.
+Embarquer une image locale
 }
 \seealso{
 Other images:

@@ -4,19 +4,18 @@
 \alias{sortie_print}
 \title{Afficher une sortie console}
 \usage{
-sortie_print(x)
+sortie_print(x, font_size = "13px")
 }
 \arguments{
-\item{x}{Objet à afficher.}
+\item{x}{Objet R à afficher.}
+
+\item{font_size}{Taille CSS de la police.}
 }
 \value{
-Balise HTML pre.
+Une balise HTML de type pre.
 }
 \description{
-Capture la sortie de print() dans un bloc préformaté.
-}
-\examples{
-sortie_print(summary(1:10))
+Afficher une sortie console
 }
 \seealso{
 Other contenu:

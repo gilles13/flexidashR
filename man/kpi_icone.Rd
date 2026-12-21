@@ -53,6 +53,14 @@ kpi_icone("Population", "1000", htmltools::span("+"))
 \seealso{
 Other indicateurs:
 \code{\link[=jauge]{jauge()}},
-\code{\link[=kpi]{kpi()}}
+\code{\link[=kpi]{kpi()}},
+\code{\link[=kpi_anneau]{kpi_anneau()}},
+\code{\link[=kpi_evolution]{kpi_evolution()}},
+\code{\link[=kpi_jauge]{kpi_jauge()}},
+\code{\link[=kpi_objectif]{kpi_objectif()}},
+\code{\link[=kpi_repartition]{kpi_repartition()}},
+\code{\link[=kpi_smiley]{kpi_smiley()}},
+\code{\link[=kpi_sparkline]{kpi_sparkline()}},
+\code{\link[=kpi_statut]{kpi_statut()}}
 }
 \concept{indicateurs}
