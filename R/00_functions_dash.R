@@ -414,28 +414,53 @@ liens = function(urls, textes = NULL) {
           Map(function(u, t) tags$li(lien(u, t)), urls, textes) |> unname())
 }
 
-# Image locale embarquée en base64 (HTML autonome)
-#' @title Embarquer une image locale
-#' @description Encode une image en base64 pour éviter une dépendance au fichier source.
+#' Embarquer une image locale
 #'
 #' @param path Chemin de l'image.
 #' @param alt Texte alternatif.
-#' @param width Largeur maximale CSS.
+#' @param width Largeur maximale CSS en mode normal.
 #' @param legende Légende facultative.
-#' @return Balise HTML figure ou message si le fichier est absent.
+#' @param url Adresse facultative du lien.
+#' @param fit Mode d'ajustement de l'image :
+#'   normal, fill, contain, cover ou scale-down.
+#' @param position Position CSS de l'image dans son conteneur,
+#'   notamment lors du recadrage.
+#' @return Une balise HTML figure ou a.
 #' @family images
 #' @export
 #' @importFrom htmltools p em tags
-image_emb = function(path, alt = "", width = "100%", legende = NULL) {
-  if (!file.exists(path)) return(p(em("Image introuvable : ", path)))
-  ext  = tolower(tools::file_ext(path))
+image_emb = function(path, alt = "", width = "100%",
+                     legende = NULL, url = NULL,
+                     fit = c("normal", "fill", "contain",
+                             "cover", "scale-down"),
+                     position = "center") {
+
+  fit = match.arg(fit)
+  if (!file.exists(path))
+    return(p(em("Image introuvable : ", path)))
+  ext = tolower(tools::file_ext(path))
   mime = switch(ext,
-    png = "image/png", jpg = , jpeg = "image/jpeg", gif = "image/gif",
-    svg = "image/svg+xml", webp = "image/webp", "application/octet-stream")
+    png = "image/png",
+    jpg = , jpeg = "image/jpeg",
+    gif = "image/gif",
+    svg = "image/svg+xml",
+    webp = "image/webp",
+    "application/octet-stream"
+  )
   src = base64enc::dataURI(file = path, mime = mime)
-  tags$figure(class = "figure",
-    tags$img(src = src, alt = alt, style = paste0("max-width:", width, ";height:auto;")),
-    if (!is.null(legende)) tags$figcaption(legende))
+  style = if (fit == "normal") {
+    paste0("max-width:", width, ";height:auto;")
+  } else {
+    paste0("object-fit:", fit, ";object-position:", position, ";")
+  }
+  cliquable(
+    tags$figure(
+      class = if (fit == "normal") "figure" else "figure figure-ajustee",
+      tags$img(src = src, alt = alt, style = style),
+      if (!is.null(legende)) tags$figcaption(legende)
+    ),
+    url = url
+  )
 }
 
 # Image distante (URL) : non embarquée, nécessite une connexion
@@ -956,4 +981,452 @@ onglet_colonnes = function(..., w = NULL) {
     all(lengths(colonnes) > 0)
   )
   .onglet_ligne(lapply(colonnes, htmltools::tagList), w = w)
+}
+
+
+# Helpers internes ------------------------------------------------------------
+
+#' Construire un élément SVG
+#' @param nom Nom de la balise SVG.
+#' @param ... Attributs et contenus de la balise.
+#' @return Une balise HTML.
+#' @keywords internal
+#' @noRd
+.kpiv_tag = function(nom, ...) htmltools::tag(nom, list(...))
+
+#' Construire un dessin SVG pour un KPI
+#' @param ... Éléments SVG.
+#' @param vue Dimensions logiques du dessin (viewBox).
+#' @return Une balise SVG, décorative pour les lecteurs d'écran.
+#' @keywords internal
+#' @noRd
+.kpiv_svg = function(..., vue = "0 0 200 100") {
+  .kpiv_tag("svg", xmlns = "http://www.w3.org/2000/svg",
+            viewBox = vue, preserveAspectRatio = "xMidYMid meet",
+            `aria-hidden` = "true", focusable = "false", ...)
+}
+
+#' Vérifier un nombre scalaire fini
+#' @param x Valeur à vérifier.
+#' @param nom Nom de l'argument.
+#' @return La valeur vérifiée, invisiblement.
+#' @keywords internal
+#' @noRd
+.kpiv_nombre = function(x, nom) {
+  if (!is.numeric(x) || length(x) != 1L || !is.finite(x))
+    stop(nom, " doit être un nombre fini.", call. = FALSE)
+  invisible(x)
+}
+
+#' Calculer la position d'une valeur dans un intervalle
+#' @param value Valeur numérique.
+#' @param min Borne inférieure.
+#' @param max Borne supérieure.
+#' @return Nombre compris entre zéro et un.
+#' @keywords internal
+#' @noRd
+.kpiv_ratio = function(value, min, max) {
+  .kpiv_nombre(value, "value")
+  .kpiv_nombre(min, "min")
+  .kpiv_nombre(max, "max")
+  if (max <= min || value < min || value > max)
+    stop("Il faut min < max et min <= value <= max.", call. = FALSE)
+  (value - min) / (max - min)
+}
+
+#' Formater une valeur de KPI
+#' @param x Valeur numérique.
+#' @param unite Unité de mesure.
+#' @param signe Ajouter un signe positif explicite.
+#' @return Une chaîne de caractères.
+#' @keywords internal
+#' @noRd
+.kpiv_format = function(x, unite = "", signe = FALSE) {
+  if (is.na(x)) return("Non disponible")
+  paste0(if (signe && x > 0) "+",
+         format(x, trim = TRUE, scientific = FALSE,
+                big.mark = "\u00a0", decimal.mark = ",", digits = 12),
+         if (nzchar(unite)) paste0("\u00a0", unite))
+}
+
+#' Préparer une carte pour un KPI visuel
+#' @param label Libellé de l'indicateur.
+#' @param value Valeur affichée (texte).
+#' @param dessin Élément SVG ou contenu graphique.
+#' @param detail Commentaire facultatif.
+#' @param h Poids relatif de hauteur.
+#' @param url Adresse facultative du lien.
+#' @param variante Classe CSS complémentaire.
+#' @return Une balise HTML div ou a.
+#' @keywords internal
+#' @noRd
+.kpiv_carte = function(label, value, dessin, detail = NULL, h = 1,
+                        url = NULL, variante = NULL) {
+  .kpiv_nombre(h, "h")
+  if (h <= 0) stop("h doit être strictement positif.", call. = FALSE)
+  cliquable(
+    htmltools::div(
+      class = paste(c("kpi kpi-visuel", variante), collapse = " "),
+      style = paste0("flex-grow:", h),
+      htmltools::div(class = "kpi-label", label),
+      htmltools::div(class = "kpi-visuel-dessin", dessin),
+      htmltools::div(class = "kpi-value", value),
+      if (!is.null(detail)) htmltools::div(class = "kpi-detail", detail)
+    ), url = url, h = h
+  )
+}
+
+#' Construire une ligne ou un arc de progression
+#' @param d Chemin SVG.
+#' @param color Couleur du trait.
+#' @param ratio Fraction du chemin à afficher.
+#' @param epaisseur Épaisseur du trait.
+#' @return Une liste de deux balises path.
+#' @keywords internal
+#' @noRd
+.kpiv_arc = function(d, color, ratio, epaisseur = 12) {
+  htmltools::tagList(
+    .kpiv_tag("path", d = d, fill = "none", stroke = "currentColor",
+              `stroke-opacity` = 0.16, `stroke-width` = epaisseur,
+              `stroke-linecap` = "round"),
+    if (ratio > 0) .kpiv_tag("path", d = d, fill = "none", stroke = color,
+                            `stroke-width` = epaisseur,
+                            `stroke-linecap` = "round", pathLength = 100,
+                            `stroke-dasharray` = paste0(format(100 * ratio,
+                                scientific = FALSE, trim = TRUE, decimal.mark = "."), " 100"))
+  )
+}
+
+# KPI publics ----------------------------------------------------------------
+
+#' Afficher une jauge semi-circulaire
+#'
+#' @description Représente une valeur sur un intervalle numérique fermé.
+#' @param label Libellé de l'indicateur.
+#' @param value Valeur numérique comprise entre min et max.
+#' @param min Borne inférieure.
+#' @param max Borne supérieure, strictement supérieure à min.
+#' @param color Couleur CSS de la jauge.
+#' @param unite Unité affichée. NULL utilise un pourcentage uniquement
+#'   lorsque l'intervalle vaut 0 à 100.
+#' @param detail Commentaire facultatif.
+#' @param h Poids relatif de hauteur, strictement positif.
+#' @param url Adresse externe ou identifiant d'onglet facultatif.
+#' @return Une balise HTML div ou a.
+#' @family indicateurs
+#' @export
+#' @examples
+#' kpi_jauge("Avancement", 72)
+kpi_jauge = function(label, value, min = 0, max = 100,
+                     color = "#2c7be5", unite = NULL,
+                     detail = NULL, h = 1, url = NULL) {
+  r = .kpiv_ratio(value, min, max)
+  if (is.null(unite)) unite = if (min == 0 && max == 100) "%" else ""
+  dessin = .kpiv_svg(
+    .kpiv_arc("M 18 94 A 82 82 0 0 1 182 94", color, r, 14),
+    vue = "0 0 200 106"
+  )
+  .kpiv_carte(label, .kpiv_format(value, unite), dessin, detail, h, url,
+              variante = "kpi-visuel-jauge")
+}
+
+#' Afficher un anneau de progression
+#'
+#' @param label Libellé de l'indicateur.
+#' @param value Valeur numérique comprise entre min et max.
+#' @param min Borne inférieure.
+#' @param max Borne supérieure, strictement supérieure à min.
+#' @param color Couleur CSS de l'anneau.
+#' @param unite Unité affichée. NULL utilise un pourcentage uniquement
+#'   lorsque l'intervalle vaut 0 à 100.
+#' @param detail Commentaire facultatif.
+#' @param h Poids relatif de hauteur, strictement positif.
+#' @param url Adresse externe ou identifiant d'onglet facultatif.
+#' @return Une balise HTML div ou a.
+#' @family indicateurs
+#' @export
+#' @examples
+#' kpi_anneau("Complétude", 80)
+kpi_anneau = function(label, value, min = 0, max = 100,
+                      color = "#28a745", unite = NULL,
+                      detail = NULL, h = 1, url = NULL) {
+  r = .kpiv_ratio(value, min, max)
+  if (is.null(unite)) unite = if (min == 0 && max == 100) "%" else ""
+  dessin = .kpiv_svg(
+    .kpiv_arc("M 100 12 A 48 48 0 1 1 100 108 A 48 48 0 1 1 100 12",
+              color, r, 12),
+    vue = "0 0 200 120"
+  )
+  .kpiv_carte(label, .kpiv_format(value, unite), dessin, detail, h, url)
+}
+
+#' Afficher un indicateur qualitatif en forme de visage
+#'
+#' @description Répartit une échelle orientée du moins favorable au plus
+#'   favorable en cinq classes de largeur égale. La borne inférieure
+#'   appartient à la première classe.
+#' @param label Libellé de l'indicateur.
+#' @param value Score numérique compris entre min et max.
+#' @param min Borne inférieure.
+#' @param max Borne supérieure.
+#' @param color Couleur CSS du visage, ou NULL pour la couleur de la classe.
+#' @param libelles Vecteur de cinq appréciations, de la moins favorable
+#'   à la plus favorable.
+#' @param detail Commentaire facultatif.
+#' @param h Poids relatif de hauteur, strictement positif.
+#' @param url Adresse externe ou identifiant d'onglet facultatif.
+#' @return Une balise HTML div ou a.
+#' @family indicateurs
+#' @export
+#' @examples
+#' kpi_smiley("Satisfaction", 4, max = 5)
+kpi_smiley = function(label, value, min = 0, max = 5, color = NULL,
+                      libelles = c("Très insatisfaisant", "Insatisfaisant",
+                                   "Neutre", "Satisfaisant", "Très satisfaisant"),
+                      detail = NULL, h = 1, url = NULL) {
+  r = .kpiv_ratio(value, min, max)
+  stopifnot(is.character(libelles), length(libelles) == 5L, !anyNA(libelles))
+  niveau = base::max(1L, base::min(5L, ceiling(5 * r)))
+  if (is.null(color))
+    color = c("#dc3545", "#e67e22", "#b58b22", "#57a773", "#28a745")[niveau]
+  bouche = c("M 72 83 Q 100 47 128 83",
+             "M 72 78 Q 100 58 128 78",
+             "M 72 74 L 128 74",
+             "M 72 69 Q 100 91 128 69",
+             "M 72 65 Q 100 104 128 65")[niveau]
+  dessin = .kpiv_svg(
+    .kpiv_tag("circle", cx = 100, cy = 60, r = 48, fill = color,
+              `fill-opacity` = .12, stroke = color, `stroke-width` = 3),
+    .kpiv_tag("circle", cx = 83, cy = 48, r = 4, fill = color),
+    .kpiv_tag("circle", cx = 117, cy = 48, r = 4, fill = color),
+    .kpiv_tag("path", d = bouche, fill = "none", stroke = color,
+              `stroke-width` = 4, `stroke-linecap` = "round"),
+    vue = "0 0 200 120"
+  )
+  score = paste0(.kpiv_format(value), " / ", .kpiv_format(max),
+                 if (min != 0) paste0(" (min. ", .kpiv_format(min), ")"))
+  .kpiv_carte(label, libelles[niveau], dessin,
+              htmltools::tagList(score, if (!is.null(detail))
+                htmltools::tags$span(" · ", detail)), h, url)
+}
+
+#' Afficher un feu tricolore
+#'
+#' @param label Libellé de l'indicateur.
+#' @param statut État parmi ok, alerte, ko ou inconnu.
+#' @param libelles Vecteur nommé donnant les libellés des quatre états.
+#' @param colors Trois couleurs CSS dans l'ordre ko, alerte, ok.
+#' @param detail Commentaire facultatif.
+#' @param h Poids relatif de hauteur, strictement positif.
+#' @param url Adresse externe ou identifiant d'onglet facultatif.
+#' @return Une balise HTML div ou a.
+#' @family indicateurs
+#' @export
+#' @examples
+#' kpi_statut("Base DuckDB", statut = "ok")
+kpi_statut = function(label, statut = c("ok", "alerte", "ko", "inconnu"),
+                      libelles = c(ok = "Opérationnel", alerte = "À surveiller",
+                                   ko = "Indisponible", inconnu = "Inconnu"),
+                      colors = c("#dc3545", "#e9b949", "#28a745"),
+                      detail = NULL, h = 1, url = NULL) {
+  statut = match.arg(statut)
+  stopifnot(is.character(colors), length(colors) == 3L, !anyNA(colors),
+            is.character(libelles), all(c("ko", "alerte", "ok", "inconnu") %in% names(libelles)),
+            !anyNA(libelles))
+  actif = match(statut, c("ko", "alerte", "ok"), nomatch = 0L)
+  dessin = .kpiv_svg(
+    .kpiv_tag("rect", x = 75, y = 4, width = 50, height = 112, rx = 13,
+              fill = "currentColor", `fill-opacity` = .14),
+    lapply(seq_len(3L), function(i) {
+      .kpiv_tag("circle", cx = 100, cy = 23 + (i - 1) * 37, r = 13,
+                fill = colors[i], opacity = if (i == actif) 1 else .18)
+    }), vue = "0 0 200 120"
+  )
+  .kpiv_carte(label, unname(libelles[statut]), dessin, detail, h, url)
+}
+
+#' Afficher une série temporelle sous forme de mini-graphique
+#'
+#' @description Les valeurs sont espacées régulièrement dans l'ordre fourni.
+#'   Les valeurs manquantes créent des ruptures dans la courbe. L'échelle
+#'   verticale s'adapte aux valeurs finies; aucune tendance favorable ou
+#'   défavorable n'est présumée.
+#' @param label Libellé de l'indicateur.
+#' @param values Vecteur numérique contenant au moins deux observations,
+#'   dont au moins une valeur finie. NA est accepté; Inf est refusé.
+#' @param color Couleur CSS du trait.
+#' @param unite Unité affichée.
+#' @param detail Commentaire facultatif. En son absence, une évolution
+#'   relative est affichée si le premier terme est positif et le dernier fini.
+#' @param h Poids relatif de hauteur, strictement positif.
+#' @param url Adresse externe ou identifiant d'onglet facultatif.
+#' @return Une balise HTML div ou a.
+#' @family indicateurs
+#' @export
+#' @examples
+#' kpi_sparkline("Emploi", c(120, 122, 121, NA, 125, 128))
+kpi_sparkline = function(label, values, color = "#2c7be5", unite = "",
+                         detail = NULL, h = 1, url = NULL) {
+  stopifnot(is.numeric(values), length(values) >= 2L,
+            any(is.finite(values)), !any(is.infinite(values)))
+  ok = which(is.finite(values))
+  n = length(values)
+  bornes = range(values[ok])
+  x = seq(8, 192, length.out = n)
+  y = rep(NA_real_, n)
+  y[ok] = if (diff(bornes) == 0) 46 else
+    82 - 72 * (values[ok] - bornes[1]) / diff(bornes)
+  groupes = split(ok, cumsum(c(TRUE, diff(ok) != 1L)))
+  dessins = lapply(groupes, function(i) {
+    if (length(i) == 1L)
+      return(.kpiv_tag("circle", cx = x[i], cy = y[i], r = 2.8, fill = color))
+    .kpiv_tag("polyline",
+              points = paste(sprintf("%.3f,%.3f", x[i], y[i]), collapse = " "),
+              stroke = color, fill = "none", `stroke-width` = 2.5,
+              `stroke-linejoin` = "round", `stroke-linecap` = "round")
+  })
+  dernier = values[n]
+  if (is.null(detail) && is.finite(values[1]) && values[1] > 0 &&
+      is.finite(dernier)) {
+    variation = 100 * (dernier / values[1] - 1)
+    if (is.finite(variation))
+      detail = paste(.kpiv_format(round(variation, 1), "%", TRUE),
+                     "depuis la première observation")
+  }
+  dessin = .kpiv_svg(dessins, vue = "0 0 200 90")
+  .kpiv_carte(label, .kpiv_format(dernier, unite), dessin, detail, h, url)
+}
+
+#' Comparer une valeur observée à un objectif
+#'
+#' @param label Libellé de l'indicateur.
+#' @param value Valeur observée.
+#' @param cible Valeur de référence.
+#' @param min Borne inférieure de l'axe.
+#' @param max Borne supérieure. NULL ajuste l'axe à la valeur et à la cible
+#'   avec une marge de dix pour cent.
+#' @param color Couleur CSS de la barre.
+#' @param unite Unité affichée.
+#' @param detail Commentaire facultatif.
+#' @param h Poids relatif de hauteur, strictement positif.
+#' @param url Adresse externe ou identifiant d'onglet facultatif.
+#' @return Une balise HTML div ou a.
+#' @family indicateurs
+#' @export
+#' @examples
+#' kpi_objectif("Dossiers", 82, cible = 90, max = 100)
+kpi_objectif = function(label, value, cible, min = 0, max = NULL,
+                        color = "#2c7be5", unite = "", detail = NULL,
+                        h = 1, url = NULL) {
+  .kpiv_nombre(value, "value")
+  .kpiv_nombre(cible, "cible")
+  .kpiv_nombre(min, "min")
+  if (is.null(max)) {
+    amplitude = base::max(value, cible) - min
+    max = if (amplitude > 0) min + 1.1 * amplitude else min + 1
+  }
+  r = .kpiv_ratio(value, min, max)
+  t = .kpiv_ratio(cible, min, max)
+  dessin = .kpiv_svg(
+    .kpiv_tag("rect", x = 8, y = 25, width = 184, height = 30,
+              fill = "currentColor", `fill-opacity` = .14, rx = 4),
+    if (r > 0) .kpiv_tag("rect", x = 8, y = 25, width = 184 * r,
+                         height = 30, rx = 4, fill = color),
+    .kpiv_tag("line", x1 = 8 + 184 * t, y1 = 15,
+              x2 = 8 + 184 * t, y2 = 65,
+              stroke = "currentColor", `stroke-width` = 3),
+    vue = "0 0 200 80"
+  )
+  cible_txt = paste("Cible :", .kpiv_format(cible, unite))
+  .kpiv_carte(label, .kpiv_format(value, unite), dessin,
+              htmltools::tagList(cible_txt, if (!is.null(detail))
+                htmltools::tags$span(" · ", detail)), h, url)
+}
+
+#' Afficher une évolution signée
+#'
+#' @description La flèche indique le signe de la variation. La couleur
+#'   ne dépend pas automatiquement de ce signe.
+#' @param label Libellé de l'indicateur.
+#' @param value Variation numérique, positive, négative ou nulle.
+#' @param unite Unité de la variation.
+#' @param color Couleur CSS de la flèche.
+#' @param detail Commentaire facultatif.
+#' @param h Poids relatif de hauteur, strictement positif.
+#' @param url Adresse externe ou identifiant d'onglet facultatif.
+#' @return Une balise HTML div ou a.
+#' @family indicateurs
+#' @export
+#' @examples
+#' kpi_evolution("Fréquentation", 4.7, detail = "Par rapport à 2019")
+#' kpi_evolution("Emploi", -1.2)
+kpi_evolution = function(label, value, unite = "%", color = "#2c7be5",
+                          detail = NULL, h = 1, url = NULL) {
+  .kpiv_nombre(value, "value")
+  d = if (value > 0) {
+    "M 35 83 L 78 46 L 110 64 L 165 17 M 125 17 H 165 V 57"
+  } else if (value < 0) {
+    "M 35 17 L 78 54 L 110 36 L 165 83 M 125 83 H 165 V 43"
+  } else {
+    "M 35 50 H 165 M 137 22 L 165 50 L 137 78"
+  }
+  dessin = .kpiv_svg(.kpiv_tag("path", d = d, stroke = color, fill = "none",
+              `stroke-width` = 6, `stroke-linecap` = "round",
+              `stroke-linejoin` = "round"))
+  .kpiv_carte(label, .kpiv_format(value, unite, signe = TRUE),
+              dessin, detail, h, url)
+}
+
+#' Afficher une répartition en barre empilée
+#'
+#' @param label Libellé de l'indicateur.
+#' @param values Vecteur numérique non négatif, de somme strictement positive.
+#'   Les noms servent de libellés de catégories.
+#' @param colors Vecteur de couleurs CSS recyclé si nécessaire.
+#' @param unite Unité des valeurs d'origine.
+#' @param detail Commentaire facultatif.
+#' @param h Poids relatif de hauteur, strictement positif.
+#' @param url Adresse externe ou identifiant d'onglet facultatif.
+#' @return Une balise HTML div ou a.
+#' @family indicateurs
+#' @export
+#' @examples
+#' kpi_repartition("Dossiers", c(Traites = 750, "En cours" = 312,
+#'                              "A traiter" = 188))
+kpi_repartition = function(label, values,
+                            colors = c("#2c7be5", "#28a745", "#e9a23c",
+                                       "#8b5cf6", "#d65d81", "#149eaa"),
+                            unite = "", detail = NULL, h = 1, url = NULL) {
+  stopifnot(is.numeric(values), length(values) > 0L,
+            all(is.finite(values) & values >= 0),
+            is.finite(sum(values)), sum(values) > 0,
+            is.character(colors), length(colors) > 0L, !anyNA(colors))
+  total = sum(values)
+  parts = values / total
+  noms = names(values)
+  if (is.null(noms)) noms = paste("Catégorie", seq_along(values))
+  vide = is.na(noms) | !nzchar(noms)
+  noms[vide] = paste("Catégorie", which(vide))
+  colors = rep_len(colors, length(values))
+  debut = c(0, utils::head(cumsum(parts), -1L))
+  bar = .kpiv_svg(lapply(seq_along(values), function(i) {
+    if (parts[i] > 0)
+      .kpiv_tag("rect", x = 200 * debut[i], y = 3, width = 200 * parts[i],
+                height = 18, fill = colors[i])
+  }), vue = "0 0 200 24")
+  legende = htmltools::div(
+    class = "kpi-visuel-legende",
+    lapply(seq_along(values), function(i) {
+      htmltools::div(class = "kpi-visuel-item",
+        htmltools::span(class = "kpi-visuel-puce",
+                        style = paste0("background:", colors[i]), `aria-hidden` = "true"),
+        htmltools::span(noms[i]),
+        htmltools::span(class = "kpi-visuel-part",
+                       paste0(.kpiv_format(values[i], unite), " (",
+                              .kpiv_format(round(100 * parts[i], 1), "%"), ")")))
+    })
+  )
+  .kpiv_carte(label, .kpiv_format(total, unite), bar,
+              htmltools::tagList(legende, detail), h, url,
+              variante = "kpi-visuel-repartition")
 }
