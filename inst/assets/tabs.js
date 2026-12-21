@@ -59,3 +59,13 @@
   }
 });
 })();
+
+(function () {
+  var bouton = document.getElementById("theme-toggle");
+  if (!bouton) return;
+  bouton.addEventListener("click", function () {
+    var sombre = bouton.getAttribute("aria-checked") !== "true";
+    document.documentElement.dataset.theme = sombre ? "dark" : "light";
+    bouton.setAttribute("aria-checked", String(sombre));
+  });
+})();

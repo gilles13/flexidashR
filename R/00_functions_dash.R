@@ -267,7 +267,13 @@ cliquable = function(x, url = NULL, h = 1, nouvel_onglet = TRUE) {
 #' @family contenu
 #' @export
 #' @importFrom flextable htmltools_value
-ft_html = function(ft) htmltools_value(ft)
+ft_html = function(ft) {
+  ft$properties$opts_html$extra_class = unique(c(
+    ft$properties$opts_html$extra_class,
+    "no-shadow-dom"
+  ))
+  flextable::htmltools_value(ft)
+}
 
 # Ne ferme que le périphérique ouvert par la fonction, s'il existe encore.
 #' Fermer un périphérique graphique ouvert par le package
@@ -808,23 +814,65 @@ make_tabs = function(tabs, scroll = character()) {
 #'   file = file.path(dossier, "dashboard.html")
 #' )
 #' unlink(dossier, recursive = TRUE)
+# build_dashboard = function(tabs,
+#                            file = "output/dashboard.html",
+#                            css_file = NULL,
+#                            js_file = NULL,
+#                            title = "Tableau de bord",
+#                            scroll = character()) {
+#     css_file = .ressource_dash("css1.css", css_file)
+#     js_file = .ressource_dash("tabs.js", js_file)
+#     lire = function(f) paste(readLines(f, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+#     page = tags$html(lang = "fr",
+#     tags$head(tags$meta(charset = "utf-8"), tags$title(title),
+#               tags$style(HTML(lire(css_file)))),
+#     tags$body(tags$header(h1(title)), make_tabs(tabs, scroll = scroll),
+#               tags$script(HTML(lire(js_file)))))
+#     dir.create(dirname(file), showWarnings = FALSE, recursive = TRUE)
+#     save_html(page, file, libdir = "lib")
+#     invisible(file)
+# }
 build_dashboard = function(tabs,
                            file = "output/dashboard.html",
                            css_file = NULL,
                            js_file = NULL,
                            title = "Tableau de bord",
                            scroll = character()) {
-    css_file = .ressource_dash("css1.css", css_file)
-    js_file = .ressource_dash("tabs.js", js_file)
-    lire = function(f) paste(readLines(f, encoding = "UTF-8", warn = FALSE), collapse = "\n")
-    page = tags$html(lang = "fr",
-    tags$head(tags$meta(charset = "utf-8"), tags$title(title),
-              tags$style(HTML(lire(css_file)))),
-    tags$body(tags$header(h1(title)), make_tabs(tabs, scroll = scroll),
-              tags$script(HTML(lire(js_file)))))
-    dir.create(dirname(file), showWarnings = FALSE, recursive = TRUE)
-    save_html(page, file, libdir = "lib")
-    invisible(file)
+  css_file = .ressource_dash("css1.css", css_file)
+  js_file = .ressource_dash("tabs.js", js_file)
+  lire = function(f) {
+    paste(readLines(f, encoding = "UTF-8", warn = FALSE),
+          collapse = "\n")
+  }
+  page = tags$html(
+    lang = "fr",
+    tags$head(
+      tags$meta(charset = "utf-8"),
+      tags$title(title),
+      tags$style(HTML(lire(css_file)))
+    ),
+    tags$body(
+      tags$header(
+        h1(title),
+        tags$button(
+          id = "theme-toggle",
+          type = "button",
+          role = "switch",
+          `aria-checked` = "false",
+          tags$span("Mode sombre"),
+          tags$span(
+            class = "theme-switch",
+            `aria-hidden` = "true"
+          )
+        )
+      ),
+      make_tabs(tabs, scroll = scroll),
+      tags$script(HTML(lire(js_file)))
+    )
+  )
+  dir.create(dirname(file), showWarnings = FALSE, recursive = TRUE)
+  save_html(page, file, libdir = "lib")
+  invisible(file)
 }
 
 #' Construire une ligne à colonnes de largeurs variables

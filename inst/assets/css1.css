@@ -210,3 +210,127 @@ header h1{margin:0;font-size:20px}
   .pager-page{display:block !important;page-break-after:always}
   .pager-nav,.pager-dots{display:none}
 }
+
+body > header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+#theme-toggle {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:white;
+  background:none;
+  border:0;
+  cursor:pointer;
+  font-size:13px;
+}
+
+.theme-switch {
+  position:relative;
+  width:44px;
+  height:24px;
+  border-radius:12px;
+  background:#87919e;
+  transition:background .2s;
+}
+
+.theme-switch::before {
+  content:"";
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:white;
+  transition:transform .2s;
+}
+
+#theme-toggle[aria-checked="true"] .theme-switch {
+  background:var(--accent);
+}
+
+#theme-toggle[aria-checked="true"] .theme-switch::before {
+  transform:translateX(20px);
+}
+
+:root[data-theme="dark"] {
+  --bg:#101010;
+  --texte:#f0f0f0;
+  --header-bg:#191919;
+  --accent:#6da9ff;
+  color-scheme:dark;
+}
+
+[data-theme="dark"] .box,
+[data-theme="dark"] .kpi,
+[data-theme="dark"] .tab-bar {
+  background:#202020;
+}
+
+[data-theme="dark"] .tab-btn {
+  color:var(--texte);
+}
+
+[data-theme="dark"] .kpi-label,
+[data-theme="dark"] .ref-meta,
+[data-theme="dark"] .figure figcaption {
+  color:#bbbbbb;
+}
+
+[data-theme="dark"] .tab-bar,
+[data-theme="dark"] .liens li {
+  border-color:#444;
+}
+
+[data-theme="dark"] .box-contenu table thead th {
+  background:#292929;
+  color:white;
+}
+
+[data-theme="dark"] .jauge {
+  background:#404040;
+}
+
+[data-theme="dark"] .tab-panel table,
+[data-theme="dark"] .tab-panel table th,
+[data-theme="dark"] .tab-panel table td {
+  color:#f0f0f0 !important;
+  background-color:#202020 !important;
+  border-color:#444 !important;
+}
+
+[data-theme="dark"] .tab-panel table td p,
+[data-theme="dark"] .tab-panel table td span,
+[data-theme="dark"] .tab-panel table th p,
+[data-theme="dark"] .tab-panel table th span {
+  color:#f0f0f0 !important;
+}
+
+[data-theme="dark"] .tab-panel table thead th {
+  background-color:#303030 !important;
+}
+
+[data-theme="dark"] .dataTables_wrapper,
+[data-theme="dark"] .dt-container {
+  color:#f0f0f0 !important;
+}
+
+[data-theme="dark"] .dataTables_wrapper input,
+[data-theme="dark"] .dataTables_wrapper select,
+[data-theme="dark"] .dt-container input,
+[data-theme="dark"] .dt-container select {
+  color:#f0f0f0 !important;
+  background-color:#292929 !important;
+  border-color:#555 !important;
+}
+
+[data-theme="dark"] .dataTables_paginate .paginate_button,
+[data-theme="dark"] .dt-paging-button {
+  color:#f0f0f0 !important;
+}
+
+
