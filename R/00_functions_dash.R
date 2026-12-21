@@ -363,20 +363,20 @@ plot_full_png = function(p, width = 1600, height = 900, res = 150) {
       tags$img(src = base64enc::dataURI(file = f, mime = "image/png")))
 }
 
-# Sorties consoles
-#' @title Afficher une sortie console
-#' @description Capture la sortie de print() dans un bloc préformaté.
+#' Afficher une sortie console
 #'
-#' @param x Objet à afficher.
-#' @return Balise HTML pre.
+#' @param x Objet R à afficher.
+#' @param font_size Taille CSS de la police.
+#' @return Une balise HTML de type pre.
 #' @family contenu
 #' @export
-#' @importFrom utils capture.output
 #' @importFrom htmltools tags
-#' @examples
-#' sortie_print(summary(1:10))
-sortie_print = function(x) {
-  tags$pre(paste(capture.output(print(x)), collapse = "\n"))
+#' @importFrom utils capture.output
+sortie_print = function(x, font_size = "13px") {
+  tags$pre(
+    style = paste0("font-size:", font_size, ";"),
+    paste(capture.output(print(x)), collapse = "\n")
+  )
 }
 
 # Un lien cliquable (s'ouvre dans un nouvel onglet)
