@@ -198,7 +198,10 @@ md_file = function(path) {
 #' @title Afficher un texte en colonnes
 #' @description Dispose le contenu d'un fichier en colonnes CSS.
 #'
-#' @param path Chemin du fichier.
+
+#' @param path Chemin vers un fichier Markdown. Ignoré si `texte` est renseigné.
+#' @param texte Chaîne de caractères contenant du Markdown à convertir
+#'   directement en HTML, sans fichier intermédiaire. Par défaut, `NULL`.
 #' @param n Nombre de colonnes.
 #' @param gap Espacement CSS entre colonnes.
 #' @param regle Booléen activant la classe de séparation.
@@ -208,14 +211,27 @@ md_file = function(path) {
 #' @family contenu
 #' @export
 #' @importFrom htmltools div
-md_colonnes = function(path, n = 3, gap = "32px", regle = TRUE,
-                        font_size = "14px", line_height = 1.55) {
-  div(class = paste(c("md-colonnes", if (regle) "avec-regle"), collapse = " "),
-      style = paste0("column-count:", n, ";column-gap:", gap,
-                     ";font-size:", font_size,
-                     ";line-height:", line_height, ";"),
-      md_file(path))
+md_colonnes = function(path = NULL, n = 3, gap = "32px",
+                       regle = TRUE, font_size = "14px",
+                       line_height = 1.55, texte = NULL) {
+  div(
+    class = paste(c("md-colonnes", if (regle) "avec-regle"),
+                  collapse = " "),
+    style = paste0(
+      "column-count:", n, ";",
+      "column-gap:", gap, ";",
+      "font-size:", font_size, ";",
+      "line-height:", line_height, ";"
+    ),
+    if (is.null(texte))
+      md_file(path)
+    else
+      htmltools::HTML(commonmark::markdown_html(texte))
+  )
 }
+
+
+
 
 # --- Enveloppe cliquable -----------------------------------------------
 # Enveloppe un élément dans un lien couvrant toute la carte

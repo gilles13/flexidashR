@@ -5,16 +5,17 @@
 \title{Afficher un texte en colonnes}
 \usage{
 md_colonnes(
-  path,
+  path = NULL,
   n = 3,
   gap = "32px",
   regle = TRUE,
   font_size = "14px",
-  line_height = 1.55
+  line_height = 1.55,
+  texte = NULL
 )
 }
 \arguments{
-\item{path}{Chemin du fichier.}
+\item{path}{Chemin vers un fichier Markdown. Ignoré si `texte` est renseigné.}
 
 \item{n}{Nombre de colonnes.}
 
@@ -25,6 +26,9 @@ md_colonnes(
 \item{font_size}{Taille CSS du texte.}
 
 \item{line_height}{Hauteur relative des lignes.}
+
+\item{texte}{Chaîne de caractères contenant du Markdown à convertir
+directement en HTML, sans fichier intermédiaire. Par défaut, `NULL`.}
 }
 \value{
 Balise HTML div.
