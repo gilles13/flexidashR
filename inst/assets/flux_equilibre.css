@@ -1,0 +1,17 @@
+/* Ajouter à la fin de la feuille CSS effectivement utilisée par la publication. */
+.pub-flux-zone {
+  /* Valeur numérique en pixels : espace supplémentaire maximal
+     par intervalle entre paragraphes (18 px par défaut). */
+  --pub-compensation-max: 18;
+}
+.pub-flux-zone :is(h1,h2,h3,h4,h5,h6) {
+  color: #2674DD;
+  font-weight: 700;
+  font-size: 10pt;
+  line-height: 1.15;
+  margin: 0 0 1.8mm;
+  text-align: left;
+}
+.pub-flux-zone :is(h3,h4,h5,h6) {
+  font-size: 9.5pt;
+}

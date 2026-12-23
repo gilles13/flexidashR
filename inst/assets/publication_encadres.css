@@ -1,0 +1,32 @@
+/* Encadrés éditoriaux ; ajouter à la fin de la feuille publication utilisée. */
+.pub-document .pub-bloc:is(.pub-sources,.pub-methode,.pub-definitions,
+                           .pub-en_savoir_plus,.pub-encadre_bleu) {
+  border:0;
+  border-radius:2.5mm;
+  padding:2.5mm;
+  background:transparent;
+}
+.pub-document .pub-bloc.pub-sources       {background:#FFE8E8;}
+.pub-document .pub-bloc.pub-methode       {background:#E8ECF4;}
+.pub-document .pub-bloc.pub-definitions   {background:#F4F4F4;}
+.pub-document .pub-bloc.pub-en_savoir_plus{background:#E1F3FF;}
+.pub-document .pub-bloc.pub-encadre_bleu  {
+  background:transparent;
+  border:1mm solid #B5E1FF;
+  border-radius:0;
+}
+.pub-document .pub-bloc .pub-note-titre {
+  display:flex;
+  align-items:baseline;
+  gap:1.4mm;
+  color:#145CBE;
+  font-size:11pt;
+  font-weight:bold;
+  line-height:1.18;
+  margin:0 0 2mm;
+}
+.pub-document .pub-bloc .pub-note-texte {
+  column-count:var(--ncol,1);
+  column-gap:3mm;
+}
+.pub-document .pub-bloc .pub-note-texte a {color:#145CBE;}
