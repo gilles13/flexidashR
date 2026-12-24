@@ -1,0 +1,12 @@
+const assert = require("node:assert/strict");
+const {rect,intersect,move,resize}=require("../www/app.js");
+assert.deepEqual(rect({x:4.1,y:44.2},{x:11.2,y:85.7},4,96),{x:5,y:45,w:8,h:42});
+assert.deepEqual(rect({x:11.2,y:85.7},{x:4.1,y:44.2},4,96),{x:5,y:45,w:8,h:42});
+assert.deepEqual(rect({x:5,y:0},{x:6.1,y:95.9},6,96),{x:1,y:1,w:12,h:96});
+const r={x:5,y:45,w:8,h:42};
+assert.deepEqual(move(r,-4,-44,4,96),{x:1,y:1,w:8,h:42});
+assert.deepEqual(move(r,100,100,4,96),{x:5,y:55,w:8,h:42});
+assert.deepEqual(resize(r,{x:6,y:49},4,96),{x:5,y:45,w:4,h:6});
+assert.equal(intersect(r,{x:1,y:45,w:4,h:12}),false);
+assert.equal(intersect(r,{x:5,y:50,w:4,h:4}),true);
+console.log("Tests de géométrie JS : OK");

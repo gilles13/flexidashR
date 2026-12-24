@@ -6,7 +6,8 @@ devtools::load_all()
 # devtools::install()
 devtools::document()
 # devtools::test()
-# devtools::check()
+devtools::check()
+publication_editeur()
 
 pathProject = "~/Documents/wip/insee/etude"
 setwd(pathProject)
@@ -148,3 +149,48 @@ publication_html(
   brouillon = FALSE
 )
 browseURL("/tmp/ia159.html")
+
+
+contenus = remplir_maquette("~/Downloads/analysesGF.csv")
+
+publication_html(
+  template = "~/Downloads/analysesGF.csv",
+  contenus = contenus,
+  flux = TRUE,
+  lignes = 96,
+  ncol = 3,
+  pages_min = 4,
+  file = "/tmp/test.html",
+  css_file = system.file("assets", "analyse159.css", package = "flexidashR")
+)
+browseURL("/tmp/test.html")
+
+
+
+contenus = remplir_maquette(
+  "~/Downloads/analysesGF.csv",
+  images = c(
+    logo1 = "input/assets/logos/logo_insee_mesurer.png",
+    logo2 = "input/assets/logos/logo_chapo.png"
+  ),
+  taille_boites = 7,
+  taille_texte = 8.7,
+  interligne = 1.15,
+  espacement = 0.8,
+  remplissage_flux = 1,
+  remplissage = 0.82,
+  graine = 123
+)
+
+
+publication_html(
+  template = "~/Downloads/analysesGF.csv",
+  contenus = contenus,
+  flux = TRUE,
+  lignes = 96,
+  ncol = 3,
+  pages_min = 4,
+  file = "/tmp/test.html",
+  css_file = system.file("assets", "analyse159.css", package = "flexidashR")
+)
+browseURL("/tmp/test.html")

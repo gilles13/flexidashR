@@ -303,16 +303,18 @@
     z.dataset.pubJustifie="true";
   }
 
-  function remplirPage(p,q){
-    const liste=zones(p),avant=q.slice();
-    let avance=false;
-    for(const z of liste)if(q.length)avance=remplir(z,q)||avance;
-    // Un dernier feuillet qui n'est pas plein doit répartir ses blocs
-    // sur les colonnes au lieu de remplir la première uniquement.
-    if(avant.length&&!q.length&&avance)equilibrer(liste,avant);
-    for(const z of liste)if(z.children.length)justifier(z);
-    return avance;
-  }
+    function remplirPage(p, q) {
+        const liste = zones(p);
+        let avance = false;
+        for (const z of liste) {
+            if (!q.length) break;
+            avance = remplir(z, q) || avance;
+            if (q.length && z.children.length) {
+                justifier(z);
+            }
+        }
+        return avance;
+    }
 
   function nouvellePage(){
     const p=original[original.length-1].cloneNode(true);

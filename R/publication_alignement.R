@@ -23,8 +23,8 @@
       n = rowSums(g[, cc, drop = FALSE])
       if (any(n > 0L & n < unite))
         stop("Page ", p, ", colonne ", j,
-             " : les réservations doivent couvrir une colonne entière ",
-             "à chaque ligne, individuellement ou ensemble.",
+             " : les r\u00e9servations doivent couvrir une colonne enti\u00e8re ",
+             "\u00e0 chaque ligne, individuellement ou ensemble.",
              call. = FALSE)
     }
   }

@@ -39,14 +39,14 @@ publication_modeles = function() {
          call. = FALSE)
   entier = function(x) is.numeric(x) && all(is.finite(x) & x == floor(x) & x > 0)
   if (length(lignes) != 1L || !entier(lignes))
-    stop("lignes doit être un entier positif.", call. = FALSE)
+    stop("lignes doit \u00eatre un entier positif.", call. = FALSE)
   if (!"ncol" %in% names(m)) m$ncol = 1L
   for (n in c("page", "x", "y", "w", "h", "ncol"))
     if (!entier(m[[n]])) stop(n, " doit contenir des entiers positifs.", call. = FALSE)
   m$case = as.character(m$case)
   m$type = as.character(m$type)
   if (anyNA(m$case) || any(!nzchar(m$case)) || anyDuplicated(m$case))
-    stop("Les noms de cases doivent être non vides et uniques.", call. = FALSE)
+    stop("Les noms de cases doivent \u00eatre non vides et uniques.", call. = FALSE)
   types = c("titre", "chapo", "intertitre", "texte", 
             "figure", "tableau", "encadre",
             names(.pub_types_encadres()))
@@ -54,7 +54,7 @@ publication_modeles = function() {
     stop("Type de case inconnu. Types : ", paste(types, collapse = ", "), call. = FALSE)
   if (any(m$ncol > 3L) || any(m$x + m$w - 1L > 12L) ||
       any(m$y + m$h - 1L > lignes))
-    stop("Case hors de la grille ou ncol supérieur à 3.", call. = FALSE)
+    stop("Case hors de la grille ou ncol sup\u00e9rieur \u00e0 3.", call. = FALSE)
   for (p in unique(m$page)) {
     grille = matrix("", nrow = lignes, ncol = 12L)
     for (i in which(m$page == p)) {
@@ -90,11 +90,11 @@ publication_modeles = function() {
 publication_template = function(template = "analyses", lignes = 16L) {
   if (is.data.frame(template)) return(.pub_valider(template, lignes))
   if (!is.character(template) || length(template) != 1L || is.na(template))
-    stop("template doit être un nom, un chemin CSV ou un data.frame.", call. = FALSE)
+    stop("template doit \u00eatre un nom, un chemin CSV ou un data.frame.", call. = FALSE)
   f = if (file.exists(template) && !dir.exists(template)) template else {
     choix = publication_modeles()
     if (!template %in% choix)
-      stop("Modèle inconnu : ", template, ". Choix : ",
+      stop("Mod\u00e8le inconnu : ", template, ". Choix : ",
            paste(choix, collapse = ", "), call. = FALSE)
     .pub_ressource("templates", "publications", paste0(template, ".csv"))
   }
@@ -177,7 +177,7 @@ publication_texte = function(texte = NULL, fichier = NULL,
 .pub_ggplot = function(graphique, largeur, hauteur, res, format) {
   if (!all(vapply(list(largeur, hauteur, res), function(x)
       is.numeric(x) && length(x) == 1L && is.finite(x) && x > 0, logical(1))))
-    stop("largeur, hauteur et res doivent être positifs.", call. = FALSE)
+    stop("largeur, hauteur et res doivent \u00eatre positifs.", call. = FALSE)
   f = tempfile(fileext = paste0(".", format))
   on.exit(unlink(f), add = TRUE)
   if (format == "svg") {
@@ -224,7 +224,7 @@ publication_figure = function(image, titre = NULL, source = NULL, note = NULL,
   } else {
     if (!is.character(image) || length(image) != 1L || is.na(image) ||
         !file.exists(image) || dir.exists(image))
-      stop("image doit être un fichier image existant ou un ggplot.", call. = FALSE)
+      stop("image doit \u00eatre un fichier image existant ou un ggplot.", call. = FALSE)
     mime = switch(tolower(tools::file_ext(image)),
                    png = "image/png", svg = "image/svg+xml",
                    jpg = "image/jpeg", jpeg = "image/jpeg",
@@ -360,7 +360,7 @@ publication_html = function(template = "analyses", contenus = list(),
   if (!is.list(contenus) || (length(contenus) &&
        (is.null(names(contenus)) || anyNA(names(contenus)) ||
         any(!nzchar(names(contenus))) || anyDuplicated(names(contenus)))))
-    stop("contenus doit être une liste à noms uniques.", call. = FALSE)
+    stop("contenus doit \u00eatre une liste \u00e0 noms uniques.", call. = FALSE)
   if (is.null(titre)) {
     t = contenus[["titre"]]
     titre = if (is.character(t) && !inherits(t, "html")) paste(t, collapse = " ") else
@@ -373,12 +373,12 @@ publication_html = function(template = "analyses", contenus = list(),
   corps = NULL
   if (flux) {
     if (!is.numeric(ncol) || length(ncol) != 1L || !ncol %in% 1:3)
-      stop("ncol doit être 1, 2 ou 3.", call. = FALSE)
+      stop("ncol doit \u00eatre 1, 2 ou 3.", call. = FALSE)
     if (!is.numeric(pages_min) || length(pages_min) != 1L ||
         !is.finite(pages_min) || pages_min < 1L || pages_min != floor(pages_min))
-      stop("pages_min doit être un entier positif.", call. = FALSE)
+      stop("pages_min doit \u00eatre un entier positif.", call. = FALSE)
     if ("texte" %in% m$case || any(m$type == "texte"))
-      stop("Le CSV du flux ne doit contenir que les réservations, pas de cases texte.", call. = FALSE)
+      stop("Le CSV du flux ne doit contenir que les r\u00e9servations, pas de cases texte.", call. = FALSE)
     np = max(np, pages_min)
     if (!is.null(contenus[["texte"]]))
       corps = .pub_contenu(contenus[["texte"]], "texte")
@@ -418,7 +418,7 @@ publication_html = function(template = "analyses", contenus = list(),
                                 length(template) == 1L && template %in% chartes)
     template else "analyses"
   style_modele = match.arg(theme, chartes)
-  meta = paste(c(if (!is.null(numero)) paste0("N° ", numero), date), collapse = " · ")
+  meta = paste(c(if (!is.null(numero)) paste0("N\u00b0 ", numero), date), collapse = " \u00b7 ")
   # Numérotation selon l'ordre de lecture des cases de type figure,
   # en ignorant les cases vides.
   figures = m$case[m$type == "figure" & m$case %in% names(contenus)]
@@ -460,7 +460,7 @@ publication_html = function(template = "analyses", contenus = list(),
                             paste0("pub-modele-", style_modele),
                             if (flux) "pub-mode-flux"),
       htmltools::div(class = "pub-toolbar",
-        htmltools::span("flexidashR · Publication"),
+        htmltools::span("flexidashR \u00b7 Publication"),
         tags$nav(`aria-label` = "Pages", lapply(seq_len(np), function(p)
           tags$a(href = paste0("#page-", p), p))),
         htmltools::div(class = "pub-actions",
@@ -485,7 +485,7 @@ publication_html = function(template = "analyses", contenus = list(),
     # Ne pas supprimer des dépendances nécessaires au rendu de l'iframe.
     if (length(list.files(file.path(dossier, "lib"), recursive = TRUE,
                           all.files = TRUE))) {
-      stop("La publication contient des dépendances HTML externes. ",
+      stop("La publication contient des d\u00e9pendances HTML externes. ",
            "Utiliser un chemin dans file et une iframe avec src.",
            call. = FALSE)
     }

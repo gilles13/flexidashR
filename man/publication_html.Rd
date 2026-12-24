@@ -92,11 +92,13 @@ publication_html("flux", list(titre = "Une étude", texte = "Le texte."),
 \seealso{
 Other publication:
 \code{\link[=logo_pub]{logo_pub()}},
+\code{\link[=publication_editeur]{publication_editeur()}},
 \code{\link[=publication_encadre]{publication_encadre()}},
 \code{\link[=publication_figure]{publication_figure()}},
 \code{\link[=publication_modeles]{publication_modeles()}},
 \code{\link[=publication_sauver_template]{publication_sauver_template()}},
 \code{\link[=publication_template]{publication_template()}},
-\code{\link[=publication_texte]{publication_texte()}}
+\code{\link[=publication_texte]{publication_texte()}},
+\code{\link[=remplir_maquette]{remplir_maquette()}}
 }
 \concept{publication}

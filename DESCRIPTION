@@ -23,5 +23,7 @@ Imports:
     utils
 Suggests:
     commonmark,
-    markdown
+    markdown,
+    shiny,
+    lorem
 Config/roxygen2/version: 8.1.0

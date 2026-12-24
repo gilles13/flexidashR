@@ -46,7 +46,7 @@ nettoyer_tex = function(x) {
 lire_bib = function(path) {
   refs = bibtex::read.bib(path, encoding = "UTF-8")
   lapply(seq_along(refs), function(i) {
-    r = unclass(refs[i])[[1]]          # liste brute des champs de l'entrée i
+    r = unclass(refs[i])[[1]]          # liste brute des champs de l'entr\u00e9e i
     # g()    : champ nettoyé (texte affiché)
     # graw() : champ brut (pour url et doi)
     g = function(champ) { v = r[[champ]]; if (is.null(v)) NULL else nettoyer_tex(as.character(v)) }
@@ -103,7 +103,7 @@ ref_html = function(r) {
   support = r$journal %||% r$booktitle %||% r$publisher %||% r$howpublished
   details = paste(c(support,
                      if (!is.null(r$volume)) paste0("vol. ", r$volume),
-                     if (!is.null(r$pages))  paste0("p. ", gsub("--", "–", r$pages))),
+                     if (!is.null(r$pages))  paste0("p. ", gsub("--", "\u2013", r$pages))),
                    collapse = ", ")
   tags$li(id = r$cle,
           formater_auteurs(r$author), " (", r$year %||% "s.d.", "). ",
@@ -148,9 +148,9 @@ ref_box = function(r) {
       h3(titre),
       div(class = "ref-meta",
           formater_auteurs(r$author), " (", r$year %||% "s.d.", ")",
-          if (!is.null(support)) tagList(" · ", tags$em(support))),
+          if (!is.null(support)) tagList(" \u00b7 ", tags$em(support))),
       div(class = "ref-abstract",
-          if (!is.null(r$abstract)) r$abstract else em("Pas de résumé.")))
+          if (!is.null(r$abstract)) r$abstract else em("Pas de r\u00e9sum\u00e9.")))
 }
 
 # Grille de boîtes : n références, ncol colonnes
@@ -771,7 +771,7 @@ make_tabs = function(tabs, scroll = character()) {
   if (!is.list(tabs) || !length(tabs) || is.null(names(tabs)) ||
       anyNA(names(tabs)) || any(!nzchar(names(tabs))) ||
       anyDuplicated(names(tabs))) {
-    stop("tabs doit être une liste non vide avec des noms uniques.", call. = FALSE)
+    stop("tabs doit \u00eatre une liste non vide avec des noms uniques.", call. = FALSE)
   }
   ids = paste0("tab-", seq_along(tabs))
   btns = Map(function(id, nm, i)
@@ -1014,7 +1014,7 @@ onglet_colonnes = function(..., w = NULL) {
 #' @noRd
 .kpiv_nombre = function(x, nom) {
   if (!is.numeric(x) || length(x) != 1L || !is.finite(x))
-    stop(nom, " doit être un nombre fini.", call. = FALSE)
+    stop(nom, " doit \u00eatre un nombre fini.", call. = FALSE)
   invisible(x)
 }
 
@@ -1063,7 +1063,7 @@ onglet_colonnes = function(..., w = NULL) {
 .kpiv_carte = function(label, value, dessin, detail = NULL, h = 1,
                         url = NULL, variante = NULL) {
   .kpiv_nombre(h, "h")
-  if (h <= 0) stop("h doit être strictement positif.", call. = FALSE)
+  if (h <= 0) stop("h doit \u00eatre strictement positif.", call. = FALSE)
   cliquable(
     htmltools::div(
       class = paste(c("kpi kpi-visuel", variante), collapse = " "),
@@ -1181,8 +1181,8 @@ kpi_anneau = function(label, value, min = 0, max = 100,
 #' @examples
 #' kpi_smiley("Satisfaction", 4, max = 5)
 kpi_smiley = function(label, value, min = 0, max = 5, color = NULL,
-                      libelles = c("Très insatisfaisant", "Insatisfaisant",
-                                   "Neutre", "Satisfaisant", "Très satisfaisant"),
+                      libelles = c("Tr\u00e8s insatisfaisant", "Insatisfaisant",
+                                   "Neutre", "Satisfaisant", "Tr\u00e8s satisfaisant"),
                       detail = NULL, h = 1, url = NULL) {
   r = .kpiv_ratio(value, min, max)
   stopifnot(is.character(libelles), length(libelles) == 5L, !anyNA(libelles))
@@ -1207,7 +1207,7 @@ kpi_smiley = function(label, value, min = 0, max = 5, color = NULL,
                  if (min != 0) paste0(" (min. ", .kpiv_format(min), ")"))
   .kpiv_carte(label, libelles[niveau], dessin,
               htmltools::tagList(score, if (!is.null(detail))
-                htmltools::tags$span(" · ", detail)), h, url)
+                htmltools::tags$span(" \u00b7 ", detail)), h, url)
 }
 
 #' Afficher un feu tricolore
@@ -1225,7 +1225,7 @@ kpi_smiley = function(label, value, min = 0, max = 5, color = NULL,
 #' @examples
 #' kpi_statut("Base DuckDB", statut = "ok")
 kpi_statut = function(label, statut = c("ok", "alerte", "ko", "inconnu"),
-                      libelles = c(ok = "Opérationnel", alerte = "À surveiller",
+                      libelles = c(ok = "Op\u00e9rationnel", alerte = "\u00c0 surveiller",
                                    ko = "Indisponible", inconnu = "Inconnu"),
                       colors = c("#dc3545", "#e9b949", "#28a745"),
                       detail = NULL, h = 1, url = NULL) {
@@ -1291,7 +1291,7 @@ kpi_sparkline = function(label, values, color = "#2c7be5", unite = "",
     variation = 100 * (dernier / values[1] - 1)
     if (is.finite(variation))
       detail = paste(.kpiv_format(round(variation, 1), "%", TRUE),
-                     "depuis la première observation")
+                     "depuis la premi\u00e8re observation")
   }
   dessin = .kpiv_svg(dessins, vue = "0 0 200 90")
   .kpiv_carte(label, .kpiv_format(dernier, unite), dessin, detail, h, url)
@@ -1340,7 +1340,7 @@ kpi_objectif = function(label, value, cible, min = 0, max = NULL,
   cible_txt = paste("Cible :", .kpiv_format(cible, unite))
   .kpiv_carte(label, .kpiv_format(value, unite), dessin,
               htmltools::tagList(cible_txt, if (!is.null(detail))
-                htmltools::tags$span(" · ", detail)), h, url)
+                htmltools::tags$span(" \u00b7 ", detail)), h, url)
 }
 
 #' Afficher une évolution signée
@@ -1404,9 +1404,9 @@ kpi_repartition = function(label, values,
   total = sum(values)
   parts = values / total
   noms = names(values)
-  if (is.null(noms)) noms = paste("Catégorie", seq_along(values))
+  if (is.null(noms)) noms = paste("Cat\u00e9gorie", seq_along(values))
   vide = is.na(noms) | !nzchar(noms)
-  noms[vide] = paste("Catégorie", which(vide))
+  noms[vide] = paste("Cat\u00e9gorie", which(vide))
   colors = rep_len(colors, length(values))
   debut = c(0, utils::head(cumsum(parts), -1L))
   bar = .kpiv_svg(lapply(seq_along(values), function(i) {

@@ -3,10 +3,10 @@
 #' @keywords internal
 #' @noRd
 .pub_types_encadres = function() {
-  c(sources = "Sources", methode = "Méthode",
-    definitions = "Définitions",
+  c(sources = "Sources", methode = "M\u00e9thode",
+    definitions = "D\u00e9finitions",
     en_savoir_plus = "Pour en savoir plus",
-    encadre_bleu = "Encadré")
+    encadre_bleu = "Encadr\u00e9")
 }
 
 #' Préparer un encadré de publication
@@ -83,7 +83,7 @@ publication_encadre = function(texte = NULL, fichier = NULL,
         class = "pub-note-titre",
         style = if (!is.null(taille_titre))
           paste0("font-size:", taille_titre, "pt;"),
-        htmltools::span("▸"),
+        htmltools::span("\u25b8"),
         titre
       ),
     htmltools::div(
