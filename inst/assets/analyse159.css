@@ -215,7 +215,7 @@ figure.pub-figure{height:100%;display:flex;flex-direction:column;min-height:0;ma
 .pub-mode-flux.pub-modele-analyses .pub-footer{display:none}
 .pub-mode-flux.pub-modele-analyses .pub-grid,
 .pub-mode-flux.pub-modele-analyses .pub-grille{
-  column-gap:1.1mm;row-gap:0;
+  column-gap:2.5mm;row-gap:0;
 }
 .pub-mode-flux [data-case="titre"]{
   margin-left:-5mm;
@@ -234,11 +234,20 @@ figure.pub-figure{height:100%;display:flex;flex-direction:column;min-height:0;ma
 .pub-mode-flux [data-case="bandeau"] :is(h1,h2,h3,p){
   color:#FF6666;font-size:12pt;font-weight:bold;text-align:right;
 }
+/* Visuel de couverture : occuper toute la réservation, bord à bord. */
 .pub-mode-flux [data-case="logo2"]{
   margin-left:-15mm;
+  padding:0;border:0;overflow:hidden;
+}
+.pub-mode-flux [data-case="logo2"] > .pub-contenu{
+  position:absolute;inset:0;
+  padding:0;margin:0;
 }
 .pub-mode-flux [data-case="logo2"] img{
-  width:100%;height:100%;object-fit:cover;aspect-ratio:auto;
+  display:block;width:100%;height:100%;
+  max-width:100%;max-height:100%;
+  object-fit:cover !important;object-position:center;
+  aspect-ratio:auto;margin:0;
 }
 .pub-mode-flux [data-case="chapo"]{
   margin-right:-15mm;padding:4mm 15mm 2mm 3mm;
@@ -314,42 +323,52 @@ figure.pub-figure{height:100%;display:flex;flex-direction:column;min-height:0;ma
   width:100%;height:100%;object-fit:contain;
 }
 .pub-mode-flux [data-case="pied_logo"] img{object-position:center bottom;}
-.pub-mode-flux .pub-flux-zone{padding:1mm 1.5mm 0 0;text-align:left;}
+.pub-mode-flux .pub-flux-zone{padding:1mm 2mm 0 0;text-align:left;}
 .pub-mode-flux .pub-flux-zone :where(h1,h2,h3,h4,h5,h6){
   color:#2674DD;font-size:10pt;
 }
 
-.pub-en_savoir_plus .pub-note-texte {
-    --pub-leading: 1.05;
-    line-height: 1.05;
+/* ===== Équilibrage vertical et intertitres Markdown ================= */
+/* Ajouter à la fin de la feuille CSS effectivement utilisée par la publication. */
+.pub-flux-zone {
+  /* Valeur numérique en pixels : espace supplémentaire maximal
+     par intervalle entre paragraphes (18 px par défaut). */
+  --pub-compensation-max: 18;
+}
+.pub-flux-zone :is(h1,h2,h3,h4,h5,h6) {
+  color: #2674DD;
+  font-weight: 700;
+  font-size: 10pt;
+  line-height: 1.15;
+  margin: 0 0 1.8mm;
+  text-align: left;
+}
+.pub-flux-zone :is(h3,h4,h5,h6) {
+  font-size: 9.5pt;
 }
 
-.pub-en_savoir_plus .pub-note-texte :is(p, ul, ol, li) {
-    margin-top: 0;
-    margin-bottom: 0.3mm;
-    line-height: 1.05;
+/* Ne pas réserver de marge sous le dernier bloc d'une zone de texte. */
+.pub-flux-zone > :last-child{
+  margin-bottom:0;
 }
 
-.pub-en_savoir_plus .pub-note-texte a {
+.pub-note-texte {
+    line-height: var(--pub-note-interligne, 1.15);
+}
+
+.pub-note-texte :is(p, a, ul, ol, li) {
     line-height: inherit;
 }
 
-.pub-note-texte[data-interligne],
-.pub-note-texte[data-interligne] :is(p, li, ul, ol, a) {
-    line-height: var(--pub-interligne) !important;
+.pub-note-texte :is(p, li) {
+    margin: 0 0 var(--pub-note-espacement, 1mm);
 }
 
-.pub-note-texte[data-espacement] :is(p, li) {
-    margin-top: 0 !important;
-    margin-bottom: var(--pub-espacement) !important;
+.pub-note-texte :is(ul, ol) {
+    margin-top: 0;
+    margin-bottom: 0;
 }
 
-.pub-note-texte[data-espacement] li p {
-    margin: 0 !important;
-}
-
-.pub-mode-flux [data-case^="pied_"] p {
-    white-space: pre-line;
-    margin: 0;
-    line-height: 1.15;
+.pub-note-texte li > p:last-child {
+    margin-bottom: 0;
 }

@@ -44,7 +44,7 @@ contenus = list(
   chapo = 
       publication_texte(
                         fichier = file.path(params$dir_in, "chapo.md"),
-                        taille = 9.5
+                        taille = 9.8
                         ),
   partenaires_titre = "En partenariat avec :",
   partenaire1 =
@@ -55,7 +55,8 @@ contenus = list(
                file.path(params$dir_in, "assets/logos/logo_region_vert.jpg")),
   texte = 
       publication_texte(
-                        fichier = file.path(params$dir_in, "texte2.md")
+                        fichier = file.path(params$dir_in, "texte.md"),
+                        taille = 8.5
                         ),
   encadre1 =
       publication_encadre(
@@ -92,12 +93,12 @@ contenus = list(
   sources = 
       publication_encadre(
           fichier = file.path(params$dir_in, "sources.md"),
-          taille = 7
+          taille = 7.3
           ),
   methodes = 
       publication_encadre(
          fichier = file.path(params$dir_in, "methode.md"),
-         taille = 7
+         taille = 7.3
          ),
   definitions = 
       publication_encadre(
@@ -110,7 +111,7 @@ contenus = list(
       publication_encadre(
          fichier = file.path(params$dir_in, "pesp.md"),
          taille = 7,
-         espacement = 0.4,
+         espacement = 0.3,
          interligne = 1.25
          ),
   # Mentions finales
@@ -135,7 +136,6 @@ contenus = list(
          f = file.path(params$dir_in, "assets/logos/logo_insee.png")
       )
 )
-
 publication_html(
   template = "analyse159",
   contenus = contenus,
@@ -147,5 +147,4 @@ publication_html(
   file = "/tmp/ia159.html",
   brouillon = FALSE
 )
-
 browseURL("/tmp/ia159.html")
